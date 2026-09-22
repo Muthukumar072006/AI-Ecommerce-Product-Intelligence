@@ -1,0 +1,999 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+
+    <meta charset="UTF-8">
+
+    <meta name="viewport"
+          content="width=device-width, initial-scale=1.0">
+
+    <title>{% block title %}ShopAI{% endblock %}</title>
+
+    <link rel="stylesheet"
+          href="{{ url_for('static', filename='css/style.css') }}">
+
+          <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+</head>
+
+
+<body>
+
+
+    <!-- ============================= -->
+<!-- NAVIGATION BAR -->
+<!-- ============================= -->
+
+<nav class="navbar">
+
+    <div class="logo">
+        {% if session.get("role") == "admin" %}
+            🛡️ ShopAI Admin
+        {% else %}
+            🛍️ ShopAI
+        {% endif %}
+    </div>
+
+
+    <div class="nav-links">
+
+        {% if session.get("role") == "admin" %}
+
+            <!-- ============================= -->
+            <!-- ADMIN NAVIGATION -->
+            <!-- ============================= -->
+
+            <a href="{{ url_for('admin.dashboard') }}">
+                Dashboard
+            </a>
+
+            <a href="{{ url_for('admin.users') }}">
+                Users
+            </a>
+
+            <a href="{{ url_for('admin.products') }}">
+                Products
+            </a>
+
+            <a href="{{ url_for('admin.orders') }}">
+                Orders 📦
+            </a>
+
+            <a href="{{ url_for('admin.categories') }}">Categories</a>
+
+            <a href="/">
+                Store 🏠
+            </a>
+
+
+            <span class="user-name">
+                🛡️ {{ session.get("user_name") }}
+            </span>
+
+            <a href="{{ url_for('auth.logout') }}">
+                Logout
+            </a>
+
+
+        {% else %}
+
+            <!-- ============================= -->
+            <!-- NORMAL USER NAVIGATION -->
+            <!-- ============================= -->
+
+            <a href="/">
+                Home
+            </a>
+
+            <a href="/products">
+                Products
+            </a>
+
+            <a href="{{ url_for('categories') }}">
+                Categories
+            </a>
+
+            <a href="{{ url_for('recommendations') }}">
+                Recommendations
+            </a>
+
+            <a href="{{ url_for('cart.view_cart') }}">
+                Cart 🛒
+            </a>
+
+            <a href="{{ url_for('cart.my_orders') }}">
+                My Orders 📦
+            </a>
+
+
+            {% if session.get("user_id") %}
+
+                <span class="user-name">
+                    👤 {{ session.get("user_name") }}
+                </span>
+
+                <a href="{{ url_for('auth.logout') }}">
+                    Logout
+                </a>
+
+            {% else %}
+
+                <a href="{{ url_for('auth.login') }}">
+                    Login
+                </a>
+
+                <a href="{{ url_for('auth.register') }}">
+                    Register
+                </a>
+
+            {% endif %}
+
+        {% endif %}
+
+    </div>
+
+</nav>
+
+
+    <!-- ============================= -->
+    <!-- AI ASSISTANT -->
+    <!-- ============================= -->
+
+    <div class="ai-assistant">
+
+
+        <!-- AI Floating Button -->
+
+        <button class="ai-toggle"
+                onclick="toggleAI()">
+
+            🤖 AI
+
+        </button>
+
+
+
+        <!-- AI CHAT WINDOW -->
+
+        <div class="ai-chat"
+             id="aiChat">
+
+
+            <!-- AI HEADER -->
+
+            <div class="ai-header">
+
+                <div class="ai-title">
+
+                    <span class="ai-header-icon">
+                        🤖
+                    </span>
+
+                    <div>
+
+                        <strong>
+                            ShopAI Assistant
+                        </strong>
+
+                        <small>
+                            Online • Ready to help
+                        </small>
+
+                    </div>
+
+                </div>
+
+
+                <button class="ai-close"
+                        onclick="toggleAI()">
+
+                    ×
+
+                </button>
+
+            </div>
+
+
+
+            <!-- AI MESSAGES -->
+
+            <div class="ai-messages"
+                 id="aiMessages">
+
+
+                <!-- Initial AI Message -->
+
+                <div class="ai-message bot ai-response">
+
+                    <div class="ai-response-header">
+
+                        <span class="ai-bot-icon">
+                            🤖
+                        </span>
+
+                        <strong>
+                            ShopAI
+                        </strong>
+
+                    </div>
+
+
+                    <div class="ai-response-content">
+
+                        Hi! 👋
+
+                        <br><br>
+
+                        I'm your AI shopping assistant.
+
+                        <br>
+
+                        You can ask me about:
+
+                        <br><br>
+
+                        • Products 🛍️
+                        <br>
+                        • Prices 💰
+                        <br>
+                        • Ratings ⭐
+                        <br>
+                        • Reviews 💬
+                        <br>
+                        • Demand prediction 📊
+                        <br>
+                        • Recommendations 🎯
+
+                    </div>
+
+                </div>
+
+
+            </div>
+
+
+
+            <!-- ============================= -->
+            <!-- AI INPUT -->
+            <!-- ============================= -->
+
+            <div class="ai-input-area">
+
+
+                <input
+                    type="text"
+                    id="aiQuestion"
+                    placeholder="Ask about products..."
+                    autocomplete="off"
+                    onkeydown="handleAIKey(event)"
+                >
+
+
+                <button
+                    class="ai-send"
+                    onclick="sendAIQuestion()">
+
+                    ➤
+
+                </button>
+
+
+            </div>
+
+
+        </div>
+
+    </div>
+
+
+
+    <!-- ============================= -->
+    <!-- MAIN CONTENT -->
+    <!-- ============================= -->
+
+    <main>
+
+        {% block content %}
+
+        {% endblock %}
+
+    </main>
+
+
+
+    <!-- ============================= -->
+    <!-- FOOTER -->
+    <!-- ============================= -->
+
+    <footer>
+
+        <p>
+
+            © 2026 ShopAI |
+            AI E-Commerce Product Intelligence
+
+        </p>
+
+    </footer>
+
+
+
+<script>
+
+
+/* ================================= */
+/* TOGGLE AI CHAT */
+/* ================================= */
+
+function toggleAI() {
+
+    const chat =
+        document.getElementById("aiChat");
+
+    chat.classList.toggle("active");
+
+}
+
+
+
+/* ================================= */
+/* ENTER KEY */
+/* ================================= */
+
+function handleAIKey(event) {
+
+    if (event.key === "Enter") {
+
+        event.preventDefault();
+
+        sendAIQuestion();
+
+    }
+
+}
+
+
+
+/* ================================= */
+/* ESCAPE HTML */
+/* ================================= */
+
+function escapeHTML(text) {
+
+    const div =
+        document.createElement("div");
+
+    div.textContent = text;
+
+    return div.innerHTML;
+
+}
+
+
+
+/* ================================= */
+/* FORMAT AI RESPONSE */
+/* ================================= */
+
+function formatAIResponse(text) {
+
+    if (!text) {
+
+        return "";
+
+    }
+
+
+    let formatted =
+        escapeHTML(text);
+
+
+    /*
+       Convert Markdown bold
+       **text**
+    */
+
+    formatted =
+        formatted.replace(
+            /\*\*(.*?)\*\*/g,
+            "<strong>$1</strong>"
+        );
+
+
+    /*
+       Convert bullet points
+    */
+
+    formatted =
+        formatted.replace(
+            /^\s*[-•]\s+(.*)$/gm,
+            "<div class='ai-bullet'>• $1</div>"
+        );
+
+
+    /*
+       Convert numbered lists
+    */
+
+    formatted =
+        formatted.replace(
+            /^\s*(\d+)\.\s+(.*)$/gm,
+            "<div class='ai-number'><strong>$1.</strong> $2</div>"
+        );
+
+
+    /*
+       Convert line breaks
+    */
+
+    formatted =
+        formatted.replace(
+            /\n\n/g,
+            "<br><br>"
+        );
+
+
+    formatted =
+        formatted.replace(
+            /\n/g,
+            "<br>"
+        );
+
+
+    return formatted;
+
+}
+
+
+
+/* ================================= */
+/* SEND AI QUESTION */
+/* ================================= */
+
+async function sendAIQuestion() {
+
+    const input =
+        document.getElementById("aiQuestion");
+
+    const messages =
+        document.getElementById("aiMessages");
+
+    const question =
+        input.value.trim();
+
+
+    /* ================================= */
+    /* EMPTY QUESTION */
+    /* ================================= */
+
+    if (!question) {
+        return;
+    }
+
+
+    /* ================================= */
+    /* USER MESSAGE */
+    /* ================================= */
+
+    messages.innerHTML += `
+
+        <div class="ai-message user">
+
+            ${escapeHTML(question)}
+
+        </div>
+
+    `;
+
+
+    /* Clear input */
+
+    input.value = "";
+
+
+    /* ================================= */
+    /* LOADING MESSAGE */
+    /* ================================= */
+
+    messages.innerHTML += `
+
+        <div
+            class="ai-message bot ai-loading"
+            id="aiLoading"
+        >
+
+            <div class="typing-indicator">
+
+                <span></span>
+                <span></span>
+                <span></span>
+
+            </div>
+
+            <small>
+                ShopAI is searching products...
+            </small>
+
+        </div>
+
+    `;
+
+
+    /* Scroll to bottom */
+
+    messages.scrollTop =
+        messages.scrollHeight;
+
+
+    try {
+
+
+        /* ================================= */
+        /* API REQUEST */
+        /* ================================= */
+
+        const response = 
+    await fetch(
+        "{{ url_for('admin_ai_assistant') if session.get('role') == 'admin' else url_for('ai_assistant') }}",
+        { 
+            method: "POST", 
+
+            headers: { 
+                "Content-Type": "application/json"
+            }, 
+
+            body: JSON.stringify({ 
+                question: question 
+            }) 
+        }
+    );
+
+const data = 
+    await response.json();
+
+
+        /* ================================= */
+        /* REMOVE LOADING */
+        /* ================================= */
+
+        const loading =
+            document.getElementById(
+                "aiLoading"
+            );
+
+
+        if (loading) {
+            loading.remove();
+        }
+
+
+        /* ================================= */
+        /* SUCCESS */
+        /* ================================= */
+
+        if (data.success) {
+
+
+            /* ================================= */
+            /* AI TEXT RESPONSE */
+            /* ================================= */
+
+            messages.innerHTML += `
+
+                <div
+                    class="ai-message bot ai-response"
+                >
+
+                    <div
+                        class="ai-response-header"
+                    >
+
+                        <span
+                            class="ai-bot-icon"
+                        >
+                            🤖
+                        </span>
+
+                        <strong>
+                            ShopAI
+                        </strong>
+
+                    </div>
+
+
+                    <div
+                        class="ai-response-content"
+                    >
+
+                        ${formatAIResponse(
+                            data.answer
+                        )}
+
+                    </div>
+
+                </div>
+
+            `;
+
+            /* ================================= */
+/* REVENUE CHART */
+/* ================================= */
+
+if (
+    data.chart &&
+    data.chart.type === "line" &&
+    data.chart.labels &&
+    data.chart.values
+) {
+
+    messages.innerHTML += `
+
+        <div class="ai-message bot ai-response">
+
+            <div class="ai-response-header">
+
+                <span class="ai-bot-icon">
+                    📈
+                </span>
+
+                <strong>
+                    Revenue Prediction
+                </strong>
+
+            </div>
+
+            <div class="ai-response-content">
+
+                <canvas
+                    id="revenueChart-${Date.now()}"
+                    style="height: 260px; width: 100%;"
+                ></canvas>
+
+            </div>
+
+        </div>
+
+    `;
+
+    const chartCanvas =
+        messages.querySelector(
+            "canvas:last-of-type"
+        );
+
+    new Chart(
+        chartCanvas,
+        {
+            type: "line",
+
+            data: {
+                labels: data.chart.labels,
+
+                datasets: [
+                    {
+                        label: "Revenue",
+
+                        data: data.chart.values,
+
+                        borderWidth: 2,
+
+                        tension: 0.3,
+
+                        fill: false
+                    }
+                ]
+            },
+
+            options: {
+                responsive: true,
+
+                maintainAspectRatio: false,
+
+                plugins: {
+                    legend: {
+                        display: true
+                    }
+                },
+
+                scales: {
+                    y: {
+                        beginAtZero: true,
+
+                        ticks: {
+                            callback: function(value) {
+                                return "₹" +
+                                    Number(value)
+                                    .toLocaleString("en-IN");
+                            }
+                        }
+                    }
+                }
+            }
+        }
+    );
+}
+
+
+            /* ================================= */
+            /* PRODUCT CARDS */
+            /* ================================= */
+
+            if (
+                data.products &&
+                data.products.length > 0
+            ) {
+
+
+                data.products.forEach(
+                    function(product) {
+
+
+                        /* ============================= */
+                        /* PRODUCT IMAGE */
+                        /* ============================= */
+
+                        const image =
+                            product.image_url ||
+                            "/static/images/product-placeholder.png";
+
+
+                        /* ============================= */
+                        /* PRODUCT CARD */
+                        /* ============================= */
+
+                        messages.innerHTML += `
+
+                            <div
+                                class="ai-product-card"
+                            >
+
+
+                                <!-- PRODUCT IMAGE -->
+
+                                <div
+                                    class="ai-product-image"
+                                >
+
+                                    <img
+                                        src="${escapeHTML(image)}"
+                                        alt="${escapeHTML(product.title)}"
+                                        onerror="this.style.display='none'"
+                                    >
+
+                                </div>
+
+
+                                <!-- PRODUCT INFORMATION -->
+
+                                <div
+                                    class="ai-product-info"
+                                >
+
+
+                                    <h4>
+
+                                        ${escapeHTML(
+                                            product.title
+                                        )}
+
+                                    </h4>
+
+
+                                    <div
+                                        class="ai-product-category"
+                                    >
+
+                                        ${escapeHTML(
+                                            product.category
+                                        )}
+
+                                    </div>
+
+
+                                    <div
+                                        class="ai-product-rating"
+                                    >
+
+                                        ⭐
+                                        ${Number(
+                                            product.rating
+                                        ).toFixed(2)}
+
+                                    </div>
+
+
+                                    <div
+                                        class="ai-product-price"
+                                    >
+
+                                        ₹${Math.round(
+                                        Number(product.price) * 84
+                                        ).toLocaleString("en-IN")}
+
+                                    </div>
+
+
+                                    <div
+                                        class="ai-product-stock"
+                                    >
+
+                                        📦
+                                        ${product.stock}
+                                        available
+
+                                    </div>
+
+
+                                    <!-- VIEW PRODUCT -->
+
+                                    <a
+                                        href="/product/${product.product_id}"
+                                        class="ai-view-product"
+                                    >
+
+                                        View Product
+
+                                        <span>
+                                            →
+                                        </span>
+
+                                    </a>
+
+
+                                </div>
+
+                            </div>
+
+                        `;
+
+                    }
+                );
+
+            }
+
+
+            /* ================================= */
+            /* NO PRODUCT FOUND */
+            /* ================================= */
+
+            else {
+
+                console.log(
+                    "No matching products found."
+                );
+
+            }
+
+        }
+
+
+        /* ================================= */
+        /* SERVER ERROR */
+        /* ================================= */
+
+        else {
+
+
+            messages.innerHTML += `
+
+                <div
+                    class="ai-message bot ai-response"
+                >
+
+                    <div
+                        class="ai-response-header"
+                    >
+
+                        🤖
+
+                        <strong>
+                            ShopAI
+                        </strong>
+
+                    </div>
+
+
+                    <div
+                        class="ai-response-content"
+                    >
+
+                        Sorry 😕 Something went wrong.
+
+                        <br><br>
+
+                        Please try again.
+
+                    </div>
+
+                </div>
+
+            `;
+
+        }
+
+
+    }
+
+
+    /* ================================= */
+    /* NETWORK ERROR */
+    /* ================================= */
+
+    catch (error) {
+
+
+        console.error(
+            "AI Assistant Error:",
+            error
+        );
+
+
+        /* Remove loading */
+
+        const loading =
+            document.getElementById(
+                "aiLoading"
+            );
+
+
+        if (loading) {
+            loading.remove();
+        }
+
+
+        /* Error message */
+
+        messages.innerHTML += `
+
+            <div
+                class="ai-message bot ai-response"
+            >
+
+                <div
+                    class="ai-response-header"
+                >
+
+                    🤖
+
+                    <strong>
+                        ShopAI
+                    </strong>
+
+                </div>
+
+
+                <div
+                    class="ai-response-content"
+                >
+
+                    AI Assistant is temporarily
+                    unavailable.
+
+                    <br><br>
+
+                    Please try again later.
+
+                </div>
+
+            </div>
+
+        `;
+
+    }
+
+
+    /* ================================= */
+    /* AUTO SCROLL */
+    /* ================================= */
+
+    messages.scrollTop =
+        messages.scrollHeight;
+
+}
+
+
+</script>
+
+</body>
+
+</html>

@@ -1,0 +1,203 @@
+{% extends "base.html" %}
+
+{% block content %}
+
+<div class="admin-dashboard">
+
+    <div class="admin-header">
+
+        <div>
+            <h1>📂 Category Management</h1>
+            <p>View product categories and product counts.</p>
+        </div>
+
+        <a
+            href="{{ url_for('admin.dashboard') }}"
+            class="admin-btn"
+        >
+            ← Dashboard
+        </a>
+
+    </div>
+
+
+    <!-- CATEGORY CARDS -->
+
+    <div class="admin-stats">
+
+        {% for category in categories %}
+
+        <div class="stat-card">
+
+            <div class="stat-icon">
+                📦
+            </div>
+
+            <div class="stat-info">
+
+                <h3>
+                    {{ category.category }}
+                </h3>
+
+                <p>
+                    {{ category.product_count }} Products
+                </p>
+
+            </div>
+
+        </div>
+
+        {% else %}
+
+        <div class="admin-chart-card">
+
+            <p class="no-data">
+                No categories available.
+            </p>
+
+        </div>
+
+        {% endfor %}
+
+    </div>
+
+
+    <!-- CATEGORY TABLE -->
+
+    <div class="admin-chart-card category-table-card">
+
+        <div class="chart-card-header">
+
+            <h3>📊 Category Overview</h3>
+
+            <span>
+                {{ categories|length }} Categories
+            </span>
+
+        </div>
+
+
+        <div class="table-wrapper">
+
+            <table class="admin-table">
+
+                <thead>
+
+                    <tr>
+
+                        <th>#</th>
+                        <th>Category</th>
+                        <th>Products</th>
+                        <th>Action</th>
+
+                    </tr>
+
+                </thead>
+
+                <tbody>
+
+                    {% for category in categories %}
+
+                    <tr>
+
+                        <td>
+                            {{ loop.index }}
+                        </td>
+
+                        <td>
+                            <strong>
+                                {{ category.category }}
+                            </strong>
+                        </td>
+
+                        <td>
+                            {{ category.product_count }}
+                        </td>
+
+                        <td>
+
+                            <a
+                                href="/products?category={{ category.category }}"
+                                class="admin-action-btn view"
+                            >
+                                View Products
+                            </a>
+
+                        </td>
+
+                    </tr>
+
+                    {% endfor %}
+
+                </tbody>
+
+            </table>
+
+        </div>
+
+    </div>
+
+</div>
+
+
+<style>
+
+.category-table-card {
+    margin-top: 24px;
+}
+
+.table-wrapper {
+    width: 100%;
+    overflow-x: auto;
+}
+
+.admin-table {
+    width: 100%;
+    border-collapse: collapse;
+    margin-top: 15px;
+}
+
+.admin-table th,
+.admin-table td {
+    padding: 14px 16px;
+    text-align: left;
+    border-bottom: 1px solid var(--border);
+}
+
+.admin-table th {
+    font-size: 13px;
+    text-transform: uppercase;
+    color: #64748b;
+}
+
+.admin-table td {
+    font-size: 14px;
+}
+
+.admin-action-btn {
+    display: inline-block;
+    padding: 8px 14px;
+    border-radius: 8px;
+    text-decoration: none;
+    font-size: 12px;
+    font-weight: 600;
+}
+
+.admin-action-btn.view {
+    background: #eef2ff;
+    color: #4f46e5;
+}
+
+.admin-action-btn.view:hover {
+    background: #e0e7ff;
+}
+
+.no-data {
+    text-align: center;
+    color: #64748b;
+    padding: 30px;
+}
+
+</style>
+
+{% endblock %}

@@ -1,0 +1,110 @@
+{% extends "base.html" %}
+
+{% block title %}Home | ShopAI{% endblock %}
+
+{% block content %}
+
+<section class="hero">
+
+    <h1>AI-Powered Shopping</h1>
+
+    <p>
+        Discover products you'll love with
+        intelligent recommendations.
+    </p>
+
+    <a href="/products" class="shop-btn">
+        Explore Products →
+    </a>
+
+</section>
+
+
+{% if session.get("user_id") and recommendations %}
+
+<section class="recommendation-section">
+
+    <div class="recommendation-header">
+
+        <span class="recommendation-badge">
+            AI RECOMMENDATIONS
+        </span>
+
+        <h2>
+            🤖 Recommended For You
+        </h2>
+
+        <p>
+    Products selected based on your shopping activity.
+
+    {% if preferred_category %}
+        You seem interested in
+        <strong>{{ preferred_category|replace('-', ' ')|title }}</strong>
+        products.
+    {% endif %}
+</p>
+
+    </div>
+
+
+    <div class="recommendation-grid">
+
+        {% for product in recommendations %}
+
+        <div class="recommendation-card">
+
+            <div class="recommendation-image">
+
+                <img
+                    src="{{ product.image_url }}"
+                    alt="{{ product.title }}"
+                >
+
+            </div>
+
+
+            <div class="recommendation-info">
+
+                <span class="recommendation-category">
+                    {{ product.category }}
+                </span>
+
+                <h3>
+                    {{ product.title }}
+                </h3>
+
+                <div class="recommendation-rating">
+                    ⭐ {{ product.rating }}
+                </div>
+
+                <div class="recommendation-score">
+                    🎯 Match Score: {{ product.match_score }}%
+                </div>
+
+                <div class="recommendation-price">
+                    ${{ product.price }}
+                </div>
+
+                <a
+                    href="{{ url_for(
+                        'product_details',
+                        product_id=product.product_id
+                    ) }}"
+                    class="recommendation-btn"
+                >
+                    View Product →
+                </a>
+
+            </div>
+
+        </div>
+
+        {% endfor %}
+
+    </div>
+
+</section>
+
+{% endif %}
+
+{% endblock %}

@@ -1,0 +1,55 @@
+{% extends "base.html" %}
+
+{% block title %}
+Review Message | ShopAI
+{% endblock %}
+
+{% block content %}
+
+<section class="review-message-section">
+
+    <div class="review-message-card">
+
+        {% if message_type == "warning" %}
+
+            <div class="message-icon warning-icon">
+                ⚠️
+            </div>
+
+            <h1>Already Reviewed</h1>
+
+        {% else %}
+
+            <div class="message-icon error-icon">
+                ❌
+            </div>
+
+            <h1>Review Error</h1>
+
+        {% endif %}
+
+        <p>
+            {{ message }}
+        </p>
+
+        <div class="message-actions">
+
+            <button
+                onclick="history.back()"
+                class="message-back-btn">
+                ← Go Back
+            </button>
+
+            <a
+                href="/products"
+                class="message-products-btn">
+                🛍️ Products
+            </a>
+
+        </div>
+
+    </div>
+
+</section>
+
+{% endblock %}

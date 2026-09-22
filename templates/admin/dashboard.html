@@ -1,0 +1,1521 @@
+{% extends "base.html" %}
+
+{% block title %}
+Admin Dashboard | ShopAI
+{% endblock %}
+
+{% block content %}
+
+<style>
+
+/* ========================================= */
+/* ADMIN DASHBOARD */
+/* ========================================= */
+
+.admin-dashboard {
+    width: 100%;
+}
+
+/* ========================================= */
+/* CHART GRID */
+/* ========================================= */
+
+.admin-dashboard .admin-charts {
+    display: grid !important;
+    grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+    gap: 20px !important;
+    width: 100%;
+    align-items: stretch;
+}
+
+/* ========================================= */
+/* CHART CARD */
+/* ========================================= */
+
+.admin-dashboard .admin-chart-card {
+    width: 100%;
+    min-width: 0;
+    box-sizing: border-box;
+
+    background: #ffffff;
+    border: 1px solid var(--border);
+    border-radius: 18px;
+
+    padding: 20px;
+
+    box-shadow: 0 8px 25px rgba(17, 24, 39, 0.06);
+}
+
+/* ========================================= */
+/* CHART HEADER */
+/* ========================================= */
+
+.admin-dashboard .chart-card-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+
+    gap: 12px;
+    margin-bottom: 14px;
+}
+
+.admin-dashboard .chart-card-header h3 {
+    margin: 0;
+    color: var(--dark);
+    font-size: 16px;
+    font-weight: 700;
+}
+
+.admin-dashboard .chart-card-header span {
+    color: var(--muted);
+    font-size: 11px;
+}
+
+/* ========================================= */
+/* CHART CONTAINER */
+/* ========================================= */
+
+.admin-dashboard .chart-container {
+    position: relative;
+    width: 100%;
+    height: 250px;
+}
+
+.admin-dashboard .category-chart-container {
+    height: 300px;
+}
+
+/* ========================================= */
+/* TOP PRODUCTS */
+/* ========================================= */
+
+.top-products-card {
+    min-height: 300px;
+}
+
+.top-products-list {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+}
+
+.top-product-row {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+
+    padding: 12px;
+
+    border: 1px solid var(--border);
+    border-radius: 12px;
+
+    background: #f8fafc;
+}
+
+.product-rank {
+    font-size: 15px;
+    font-weight: 700;
+    min-width: 35px;
+}
+
+.product-info {
+    flex: 1;
+    min-width: 0;
+}
+
+.product-info strong {
+    display: block;
+
+    font-size: 14px;
+
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+.product-info small {
+    display: block;
+
+    margin-top: 4px;
+
+    color: #64748b;
+    font-size: 12px;
+}
+
+.product-revenue {
+    font-weight: 700;
+    font-size: 14px;
+
+    white-space: nowrap;
+}
+
+/* ========================================= */
+/* RECENT ORDERS */
+/* ========================================= */
+
+.recent-orders-card {
+    margin-top: 24px;
+}
+
+.table-wrapper {
+    width: 100%;
+    overflow-x: auto;
+}
+
+.admin-table {
+    width: 100%;
+    border-collapse: collapse;
+    margin-top: 5px;
+}
+
+.admin-table th,
+.admin-table td {
+    padding: 14px 16px;
+
+    text-align: left;
+
+    border-bottom: 1px solid var(--border);
+}
+
+.admin-table th {
+    font-size: 12px;
+
+    text-transform: uppercase;
+
+    color: #64748b;
+}
+
+.admin-table td {
+    font-size: 14px;
+}
+
+/* ========================================= */
+/* STATUS BADGES */
+/* ========================================= */
+
+.status-badge {
+    display: inline-block;
+
+    padding: 6px 10px;
+
+    border-radius: 20px;
+
+    font-size: 11px;
+    font-weight: 700;
+}
+
+.status-badge.confirmed {
+    background: #dcfce7;
+    color: #15803d;
+}
+
+.status-badge.cancelled {
+    background: #fee2e2;
+    color: #dc2626;
+}
+
+.status-badge.pending {
+    background: #fef3c7;
+    color: #b45309;
+}
+
+/* ========================================= */
+/* NO DATA */
+/* ========================================= */
+
+.no-data {
+    text-align: center;
+
+    color: #64748b;
+
+    padding: 30px;
+}
+
+/* ========================================= */
+/* RESPONSIVE */
+/* ========================================= */
+
+@media (max-width: 900px) {
+
+    .admin-dashboard .admin-charts {
+        grid-template-columns: 1fr !important;
+    }
+
+}
+
+@media (max-width: 600px) {
+
+    .admin-dashboard .admin-chart-card {
+        padding: 15px;
+    }
+
+    .admin-dashboard .chart-container {
+        height: 230px;
+    }
+
+    .admin-dashboard .category-chart-container {
+        height: 280px;
+    }
+
+    .top-product-row {
+        gap: 8px;
+        padding: 10px;
+    }
+
+    .product-rank {
+        min-width: 28px;
+    }
+
+    .product-revenue {
+        font-size: 12px;
+    }
+
+}
+
+</style>
+
+
+<section class="admin-dashboard">
+
+
+    <!-- ========================================= -->
+    <!-- HEADER -->
+    <!-- ========================================= -->
+
+    <div class="admin-header">
+
+        <div>
+
+            <span class="admin-badge">
+                ⚡ ADMIN PANEL
+            </span>
+
+            <h1>
+                Admin Dashboard
+            </h1>
+
+            <p>
+                Monitor your e-commerce platform and business performance.
+            </p>
+
+        </div>
+
+        <div class="admin-welcome">
+
+            👋 Welcome,
+
+            <strong>
+                {{ session["user_name"] }}
+            </strong>
+
+        </div>
+
+    </div>
+
+
+    <!-- ========================================= -->
+    <!-- MAIN STAT CARDS -->
+    <!-- ========================================= -->
+
+    <div class="admin-stats">
+
+
+        <!-- USERS -->
+
+        <div class="admin-stat-card users">
+
+            <div class="stat-icon">
+                👥
+            </div>
+
+            <div class="stat-info">
+
+                <span>
+                    Total Users
+                </span>
+
+                <strong>
+                    {{ total_users }}
+                </strong>
+
+            </div>
+
+        </div>
+
+
+        <!-- PRODUCTS -->
+
+        <div class="admin-stat-card products">
+
+            <div class="stat-icon">
+                🛍️
+            </div>
+
+            <div class="stat-info">
+
+                <span>
+                    Total Products
+                </span>
+
+                <strong>
+                    {{ total_products }}
+                </strong>
+
+            </div>
+
+        </div>
+
+
+        <!-- ORDERS -->
+
+        <div class="admin-stat-card orders">
+
+            <div class="stat-icon">
+                📦
+            </div>
+
+            <div class="stat-info">
+
+                <span>
+                    Total Orders
+                </span>
+
+                <strong>
+                    {{ total_orders }}
+                </strong>
+
+            </div>
+
+        </div>
+
+
+        <!-- REVENUE -->
+
+        <div class="admin-stat-card revenue">
+
+            <div class="stat-icon">
+                💰
+            </div>
+
+            <div class="stat-info">
+
+                <span>
+                    Total Revenue
+                </span>
+
+                <strong>
+                    ₹{{ "{:,.0f}".format(total_revenue|float * 84) }}
+                </strong>
+
+            </div>
+
+        </div>
+
+
+    </div>
+
+
+    <!-- ========================================= -->
+    <!-- ORDER STATUS CARDS -->
+    <!-- ========================================= -->
+
+    <div class="admin-stats">
+
+
+        <!-- PENDING -->
+
+        <div class="admin-stat-card pending">
+
+            <div class="stat-icon">
+                🟡
+            </div>
+
+            <div class="stat-info">
+
+                <span>
+                    Pending Orders
+                </span>
+
+                <strong>
+                    {{ pending_orders }}
+                </strong>
+
+            </div>
+
+        </div>
+
+
+        <!-- CONFIRMED -->
+
+        <div class="admin-stat-card confirmed">
+
+            <div class="stat-icon">
+                🟢
+            </div>
+
+            <div class="stat-info">
+
+                <span>
+                    Confirmed Orders
+                </span>
+
+                <strong>
+                    {{ confirmed_orders }}
+                </strong>
+
+            </div>
+
+        </div>
+
+
+        <!-- CANCELLED -->
+
+        <div class="admin-stat-card cancelled">
+
+            <div class="stat-icon">
+                🔴
+            </div>
+
+            <div class="stat-info">
+
+                <span>
+                    Cancelled Orders
+                </span>
+
+                <strong>
+                    {{ cancelled_orders }}
+                </strong>
+
+            </div>
+
+        </div>
+
+
+    </div>
+
+
+    <!-- ========================================= -->
+    <!-- QUICK ACTIONS -->
+    <!-- ========================================= -->
+
+    <div class="admin-section">
+
+        <div class="section-title">
+
+            <div>
+
+                <h2>
+                    ⚡ Quick Actions
+                </h2>
+
+                <p>
+                    Manage your e-commerce platform.
+                </p>
+
+            </div>
+
+        </div>
+
+
+        <div class="admin-actions">
+
+
+            <!-- USERS -->
+
+            <a
+                href="{{ url_for('admin.users') }}"
+                class="admin-action-card"
+            >
+
+                <div class="action-icon">
+                    👥
+                </div>
+
+                <div>
+
+                    <h3>
+                        Users
+                    </h3>
+
+                    <p>
+                        Manage registered users
+                    </p>
+
+                </div>
+
+                <span class="action-arrow">
+                    →
+                </span>
+
+            </a>
+
+
+            <!-- PRODUCTS -->
+
+            <a
+                href="{{ url_for('admin.products') }}"
+                class="admin-action-card"
+            >
+
+                <div class="action-icon">
+                    🛍️
+                </div>
+
+                <div>
+
+                    <h3>
+                        Products
+                    </h3>
+
+                    <p>
+                        Add, edit and manage products
+                    </p>
+
+                </div>
+
+                <span class="action-arrow">
+                    →
+                </span>
+
+            </a>
+
+
+            <!-- ORDERS -->
+
+            <a
+                href="{{ url_for('admin.orders') }}"
+                class="admin-action-card"
+            >
+
+                <div class="action-icon">
+                    📦
+                </div>
+
+                <div>
+
+                    <h3>
+                        Orders
+                    </h3>
+
+                    <p>
+                        View and manage customer orders
+                    </p>
+
+                </div>
+
+                <span class="action-arrow">
+                    →
+                </span>
+
+            </a>
+
+
+            <!-- CATEGORIES -->
+
+            <a
+                href="{{ url_for('admin.categories') }}"
+                class="admin-action-card"
+            >
+
+                <div class="action-icon">
+                    🗂️
+                </div>
+
+                <div>
+
+                    <h3>
+                        Categories
+                    </h3>
+
+                    <p>
+                        Explore product categories
+                    </p>
+
+                </div>
+
+                <span class="action-arrow">
+                    →
+                </span>
+
+            </a>
+
+
+            <!-- STORE HOME -->
+
+            <a
+                href="/"
+                class="admin-action-card"
+            >
+
+                <div class="action-icon">
+                    🏠
+                </div>
+
+                <div>
+
+                    <h3>
+                        Store Home
+                    </h3>
+
+                    <p>
+                        Go to customer website
+                    </p>
+
+                </div>
+
+                <span class="action-arrow">
+                    →
+                </span>
+
+            </a>
+
+
+        </div>
+
+    </div>
+
+
+    <!-- ========================================= -->
+    <!-- ANALYTICS OVERVIEW -->
+    <!-- ========================================= -->
+
+    <div class="admin-section">
+
+        <div class="section-title">
+
+            <div>
+
+                <h2>
+                    📊 Analytics Overview
+                </h2>
+
+                <p>
+                    Quick insights into your store performance.
+                </p>
+
+            </div>
+
+        </div>
+
+
+        <!-- ========================================= -->
+        <!-- CHART GRID -->
+        <!-- ========================================= -->
+
+        <div class="admin-charts">
+
+
+            <!-- ===================================== -->
+            <!-- ORDER STATUS -->
+            <!-- ===================================== -->
+
+            <div class="admin-chart-card">
+
+                <div class="chart-card-header">
+
+                    <h3>
+                        📦 Order Status
+                    </h3>
+
+                    <span>
+                        Current orders
+                    </span>
+
+                </div>
+
+                <div class="chart-container">
+
+                    <canvas
+                        id="orderStatusChart"
+                        data-pending="{{ pending_orders }}"
+                        data-confirmed="{{ confirmed_orders }}"
+                        data-cancelled="{{ cancelled_orders }}"
+                    >
+                    </canvas>
+
+                </div>
+
+            </div>
+
+
+            <!-- ===================================== -->
+            <!-- PRODUCTS BY CATEGORY -->
+            <!-- ===================================== -->
+
+            <div class="admin-chart-card">
+
+                <div class="chart-card-header">
+
+                    <h3>
+                        🛍️ Products by Category
+                    </h3>
+
+                    <span>
+                        Product distribution
+                    </span>
+
+                </div>
+
+
+                <div class="chart-container category-chart-container">
+
+                    <canvas id="categoryChart"></canvas>
+
+                </div>
+
+
+                <!-- CATEGORY DATA -->
+
+                <div
+                    id="categoryData"
+                    style="display: none;"
+                >
+
+                    {% for item in category_data %}
+
+                        <span
+                            class="category-data-item"
+                            data-category="{{ item.category }}"
+                            data-count="{{ item.product_count }}"
+                        >
+                        </span>
+
+                    {% endfor %}
+
+                </div>
+
+            </div>
+
+
+            <!-- ===================================== -->
+            <!-- REVENUE BY CATEGORY -->
+            <!-- ===================================== -->
+
+            <div class="admin-chart-card">
+
+                <div class="chart-card-header">
+
+                    <h3>
+                        💰 Revenue by Category
+                    </h3>
+
+                    <span>
+                        Confirmed sales
+                    </span>
+
+                </div>
+
+
+                <div class="chart-container">
+
+                    <canvas id="revenueCategoryChart"></canvas>
+
+                </div>
+
+
+                <!-- REVENUE DATA -->
+
+                <div
+                    id="revenueCategoryData"
+                    style="display: none;"
+                >
+
+                    {% for item in revenue_category_data %}
+
+                        <span
+                            class="revenue-category-data-item"
+                            data-category="{{ item.category }}"
+                            data-revenue="{{ item.revenue }}"
+                        >
+                        </span>
+
+                    {% endfor %}
+
+                </div>
+
+            </div>
+
+
+            <!-- ===================================== -->
+            <!-- TOP SELLING PRODUCTS -->
+            <!-- ===================================== -->
+
+            <div class="admin-chart-card top-products-card">
+
+                <div class="chart-card-header">
+
+                    <h3>
+                        🏆 Top Selling Products
+                    </h3>
+
+                    <span>
+                        Confirmed sales
+                    </span>
+
+                </div>
+
+
+                <div class="top-products-list">
+
+                    {% if top_products %}
+
+                        {% for product in top_products %}
+
+                            <div class="top-product-row">
+
+                                <div class="product-rank">
+                                    #{{ loop.index }}
+                                </div>
+
+
+                                <div class="product-info">
+
+                                    <strong>
+                                        {{ product.title }}
+                                    </strong>
+
+                                    <small>
+                                        {{ product.units_sold }} units sold
+                                    </small>
+
+                                </div>
+
+
+                                <div class="product-revenue">
+
+                                    ₹{{ "{:,.0f}".format(product.revenue|float * 84) }}
+
+                                </div>
+
+                            </div>
+
+                        {% endfor %}
+
+                    {% else %}
+
+                        <p class="no-data">
+                            No confirmed sales available.
+                        </p>
+
+                    {% endif %}
+
+                </div>
+
+            </div>
+
+
+        </div>
+
+
+        <!-- ===================================== -->
+        <!-- RECENT ORDERS -->
+        <!-- ===================================== -->
+
+        <div class="admin-chart-card recent-orders-card">
+
+            <div class="chart-card-header">
+
+                <h3>
+                    🕐 Recent Orders
+                </h3>
+
+                <span>
+                    Latest 5 orders
+                </span>
+
+            </div>
+
+
+            <div class="table-wrapper">
+
+                <table class="admin-table">
+
+                    <thead>
+
+                        <tr>
+
+                            <th>
+                                Order ID
+                            </th>
+
+                            <th>
+                                Customer
+                            </th>
+
+                            <th>
+                                Amount
+                            </th>
+
+                            <th>
+                                Status
+                            </th>
+
+                        </tr>
+
+                    </thead>
+
+
+                    <tbody>
+
+                        {% for order in recent_orders %}
+
+                            <tr>
+
+                                <td>
+
+                                    <strong>
+                                        #{{ order.order_id }}
+                                    </strong>
+
+                                </td>
+
+
+                                <td>
+                                    {{ order.full_name }}
+                                </td>
+
+
+                                <td>
+
+                                    ₹{{ "{:,.0f}".format(order.total_amount|float * 84) }}
+
+                                </td>
+
+
+                                <td>
+
+                                    {% if order.order_status == "Confirmed" %}
+
+                                        <span class="status-badge confirmed">
+                                            Confirmed
+                                        </span>
+
+                                    {% elif order.order_status == "Cancelled" %}
+
+                                        <span class="status-badge cancelled">
+                                            Cancelled
+                                        </span>
+
+                                    {% else %}
+
+                                        <span class="status-badge pending">
+                                            Pending
+                                        </span>
+
+                                    {% endif %}
+
+                                </td>
+
+                            </tr>
+
+                        {% else %}
+
+                            <tr>
+
+                                <td
+                                    colspan="4"
+                                    class="no-data"
+                                >
+                                    No orders available.
+                                </td>
+
+                            </tr>
+
+                        {% endfor %}
+
+                    </tbody>
+
+                </table>
+
+            </div>
+
+        </div>
+
+
+    </div>
+
+
+    <!-- ========================================= -->
+    <!-- SYSTEM OVERVIEW -->
+    <!-- ========================================= -->
+
+    <div class="admin-section">
+
+        <div class="section-title">
+
+            <div>
+
+                <h2>
+                    📊 System Overview
+                </h2>
+
+                <p>
+                    Current platform statistics.
+                </p>
+
+            </div>
+
+        </div>
+
+
+        <div class="admin-overview">
+
+
+            <!-- CUSTOMER ACCOUNTS -->
+
+            <div class="overview-item">
+
+                <span class="overview-icon">
+                    👤
+                </span>
+
+                <div>
+
+                    <strong>
+                        Customer Accounts
+                    </strong>
+
+                    <p>
+                        {{ total_users }} registered users
+                    </p>
+
+                </div>
+
+            </div>
+
+
+            <!-- PRODUCTS -->
+
+            <div class="overview-item">
+
+                <span class="overview-icon">
+                    🛒
+                </span>
+
+                <div>
+
+                    <strong>
+                        Products Available
+                    </strong>
+
+                    <p>
+                        {{ total_products }} products in catalog
+                    </p>
+
+                </div>
+
+            </div>
+
+
+            <!-- ORDERS -->
+
+            <div class="overview-item">
+
+                <span class="overview-icon">
+                    📦
+                </span>
+
+                <div>
+
+                    <strong>
+                        Orders Placed
+                    </strong>
+
+                    <p>
+                        {{ total_orders }} total orders
+                    </p>
+
+                </div>
+
+            </div>
+
+
+            <!-- AI -->
+
+            <div class="overview-item">
+
+                <span class="overview-icon">
+                    🤖
+                </span>
+
+                <div>
+
+                    <strong>
+                        AI Intelligence
+                    </strong>
+
+                    <p>
+                        Recommendations & demand prediction active
+                    </p>
+
+                </div>
+
+            </div>
+
+
+        </div>
+
+    </div>
+
+
+</section>
+
+
+<!-- ========================================= -->
+<!-- ORDER STATUS CHART JAVASCRIPT -->
+<!-- ========================================= -->
+
+<script>
+
+const canvas =
+    document.getElementById("orderStatusChart");
+
+
+if (canvas) {
+
+    const pending =
+        Number(canvas.dataset.pending);
+
+    const confirmed =
+        Number(canvas.dataset.confirmed);
+
+    const cancelled =
+        Number(canvas.dataset.cancelled);
+
+
+    new Chart(canvas, {
+
+        type: "doughnut",
+
+        data: {
+
+            labels: [
+                "Pending",
+                "Confirmed",
+                "Cancelled"
+            ],
+
+            datasets: [{
+
+                data: [
+                    pending,
+                    confirmed,
+                    cancelled
+                ],
+
+                backgroundColor: [
+                    "#f59e0b",
+                    "#22c55e",
+                    "#ef4444"
+                ],
+
+                borderWidth: 0
+
+            }]
+
+        },
+
+
+        options: {
+
+            responsive: true,
+
+            maintainAspectRatio: false,
+
+            plugins: {
+
+                legend: {
+
+                    position: "bottom"
+
+                }
+
+            }
+
+        }
+
+    });
+
+}
+
+</script>
+
+
+<!-- ========================================= -->
+<!-- PRODUCTS CATEGORY CHART JAVASCRIPT -->
+<!-- ========================================= -->
+
+<script>
+
+const categoryItems =
+    document.querySelectorAll(
+        ".category-data-item"
+    );
+
+
+const categoryLabels = [];
+
+const categoryCounts = [];
+
+
+categoryItems.forEach(item => {
+
+    categoryLabels.push(
+        item.dataset.category
+    );
+
+    categoryCounts.push(
+        Number(item.dataset.count)
+    );
+
+});
+
+
+const categoryCanvas =
+    document.getElementById(
+        "categoryChart"
+    );
+
+
+if (
+    categoryCanvas &&
+    categoryLabels.length > 0
+) {
+
+    new Chart(categoryCanvas, {
+
+        type: "bar",
+
+        data: {
+
+            labels: categoryLabels,
+
+            datasets: [{
+
+                label: "Products",
+
+                data: categoryCounts,
+
+                backgroundColor: "#6366f1",
+
+                borderRadius: 6
+
+            }]
+
+        },
+
+
+        options: {
+
+            indexAxis: "y",
+
+            responsive: true,
+
+            maintainAspectRatio: false,
+
+            plugins: {
+
+                legend: {
+
+                    display: false
+
+                }
+
+            },
+
+
+            scales: {
+
+                x: {
+
+                    beginAtZero: true,
+
+                    ticks: {
+
+                        precision: 0
+
+                    }
+
+                },
+
+
+                y: {
+
+                    ticks: {
+
+                        font: {
+
+                            size: 10
+
+                        }
+
+                    }
+
+                }
+
+            }
+
+        }
+
+    });
+
+}
+
+</script>
+
+
+<!-- ========================================= -->
+<!-- REVENUE CATEGORY CHART JAVASCRIPT -->
+<!-- ========================================= -->
+
+<script>
+
+const revenueItems =
+    document.querySelectorAll(
+        ".revenue-category-data-item"
+    );
+
+
+const revenueLabels = [];
+
+const revenueValues = [];
+
+
+revenueItems.forEach(item => {
+
+    revenueLabels.push(
+        item.dataset.category
+    );
+
+
+    // DB value USD → INR
+
+    revenueValues.push(
+        Number(item.dataset.revenue) * 84
+    );
+
+});
+
+
+const revenueCanvas =
+    document.getElementById(
+        "revenueCategoryChart"
+    );
+
+
+if (
+    revenueCanvas &&
+    revenueLabels.length > 0
+) {
+
+    new Chart(revenueCanvas, {
+
+        type: "bar",
+
+        data: {
+
+            labels: revenueLabels,
+
+            datasets: [{
+
+                label: "Revenue",
+
+                data: revenueValues,
+
+                backgroundColor: "#22c55e",
+
+                borderRadius: 8
+
+            }]
+
+        },
+
+
+        options: {
+
+            indexAxis: "y",
+
+            responsive: true,
+
+            maintainAspectRatio: false,
+
+            plugins: {
+
+                legend: {
+
+                    display: false
+
+                },
+
+
+                tooltip: {
+
+                    callbacks: {
+
+                        label: function(context) {
+
+                            return " ₹" +
+                                Math.round(
+                                    context.raw
+                                ).toLocaleString(
+                                    "en-IN"
+                                );
+
+                        }
+
+                    }
+
+                }
+
+            },
+
+
+            scales: {
+
+                x: {
+
+                    beginAtZero: true,
+
+                    ticks: {
+
+                        callback: function(value) {
+
+                            return "₹" +
+                                Number(value)
+                                .toLocaleString(
+                                    "en-IN"
+                                );
+
+                        }
+
+                    }
+
+                },
+
+
+                y: {
+
+                    ticks: {
+
+                        font: {
+
+                            size: 10
+
+                        }
+
+                    }
+
+                }
+
+            }
+
+        }
+
+    });
+
+}
+
+</script>
+
+
+{% endblock %}

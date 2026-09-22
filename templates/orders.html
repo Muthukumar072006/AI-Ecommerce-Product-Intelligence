@@ -1,0 +1,377 @@
+{% extends "base.html" %}
+
+{% block title %}
+My Orders | ShopAI
+{% endblock %}
+
+{% block content %}
+
+<section class="orders-section">
+
+    <!-- Header -->
+    <div class="orders-header">
+
+        <h1>📦 My Orders</h1>
+
+        <p>
+            Track your orders, delivery details and purchased products.
+        </p>
+
+    </div>
+
+
+    {% if orders %}
+
+        {% for order in orders %}
+
+        <!-- ============================= -->
+        <!-- ORDER CARD -->
+        <!-- ============================= -->
+
+        <div class="order-card">
+
+            <!-- Order Header -->
+            <div class="order-card-header">
+
+                <div>
+
+                    <span class="order-label">
+                        ORDER ID
+                    </span>
+
+                    <h2>
+                        #{{ order.order_id }}
+                    </h2>
+
+                </div>
+
+
+                <div>
+
+                    {% if order.order_status == "Confirmed" %}
+
+                        <span class="status-confirmed">
+                            ✓ Confirmed
+                        </span>
+
+                    {% elif order.order_status == "Cancelled" %}
+
+                        <span class="status-cancelled">
+                            ✕ Cancelled
+                        </span>
+
+                    {% endif %}
+
+                </div>
+
+            </div>
+
+
+            <!-- Order Date -->
+            <div class="order-date">
+
+                📅 Ordered on:
+
+                <strong>
+                    {{ order.order_date }}
+                </strong>
+
+            </div>
+
+
+            <!-- ============================= -->
+            <!-- DELIVERY DETAILS -->
+            <!-- ============================= -->
+
+            <div class="delivery-details">
+
+                <h3>
+                    🚚 Delivery Details
+                </h3>
+
+
+                <div class="delivery-grid">
+
+                    <div>
+
+                        <span>
+                            👤 Customer
+                        </span>
+
+                        <strong>
+                            {{ order.full_name }}
+                        </strong>
+
+                    </div>
+
+
+                    <div>
+
+                        <span>
+                            📱 Mobile
+                        </span>
+
+                        <strong>
+                            {{ order.phone }}
+                        </strong>
+
+                    </div>
+
+
+                    <div>
+
+                        <span>
+                            📧 Email
+                        </span>
+
+                        <strong>
+                            {{ order.email }}
+                        </strong>
+
+                    </div>
+
+
+                    <div>
+
+                        <span>
+                            🏙️ City
+                        </span>
+
+                        <strong>
+                            {{ order.city }}
+                        </strong>
+
+                    </div>
+
+
+                    <div>
+
+                        <span>
+                            📍 State
+                        </span>
+
+                        <strong>
+                            {{ order.state }}
+                        </strong>
+
+                    </div>
+
+
+                    <div>
+
+                        <span>
+                            📮 Pincode
+                        </span>
+
+                        <strong>
+                            {{ order.pincode }}
+                        </strong>
+
+                    </div>
+
+
+                    <div class="delivery-address">
+
+                        <span>
+                            🏠 Address
+                        </span>
+
+                        <strong>
+                            {{ order.address }}
+                        </strong>
+
+                    </div>
+
+                </div>
+
+            </div>
+
+
+            <!-- ============================= -->
+            <!-- ORDERED PRODUCTS -->
+            <!-- ============================= -->
+
+            <div class="ordered-products">
+
+                <h3>
+                    🛍️ Ordered Products
+                </h3>
+
+
+                {% for item in order["items"] %}
+
+                <div class="ordered-product">
+
+                    <!-- Product Image -->
+                    <div class="ordered-product-image">
+
+                        <img
+                            src="{{ item.image_url }}"
+                            alt="{{ item.title }}"
+                        >
+
+                    </div>
+
+
+                    <!-- Product Info -->
+                    <div class="ordered-product-info">
+
+                        <h4>
+                            {{ item.title }}
+                        </h4>
+
+                        <p>
+                            Quantity:
+                            <strong>
+                                {{ item.quantity }}
+                            </strong>
+                        </p>
+
+                    </div>
+
+
+                    <!-- Product Price -->
+                    <div class="ordered-product-price">
+
+                        <span>
+                            ₹{{ "{:,.0f}".format(item.price|float * 84) }}
+                        </span>
+
+                    </div>
+
+                </div>
+
+                {% endfor %}
+
+            </div>
+
+
+            <!-- ============================= -->
+            <!-- ORDER FOOTER -->
+            <!-- ============================= -->
+
+            <div class="order-footer">
+
+                <div class="payment-info">
+
+                    💳
+
+                    <span>
+                        Payment
+                    </span>
+
+                    <strong>
+                        Cash on Delivery
+                    </strong>
+
+                </div>
+
+
+                <div class="order-total">
+
+                    <span>
+                        Order Total
+                    </span>
+
+                    <strong>
+                        ₹{{ "{:,.0f}".format(order.total_amount|float * 84) }}
+                    </strong>
+
+                </div>
+
+            </div>
+
+
+            <!-- ============================= -->
+            <!-- ACTION -->
+            <!-- ============================= -->
+
+            {% if order.order_status == "Confirmed" %}
+
+            <div class="order-actions">
+
+                <form
+                    method="POST"
+                    action="{{ url_for(
+                        'cart.cancel_order',
+                        order_id=order.order_id
+                    ) }}"
+                    onsubmit="return confirmCancel();"
+                >
+
+                    <button
+                        type="submit"
+                        class="cancel-order-btn"
+                    >
+                        ❌ Cancel Order
+                    </button>
+
+                </form>
+
+            </div>
+
+            {% elif order.order_status == "Cancelled" %}
+
+            <div class="order-actions">
+
+                <span class="cancelled-label">
+                    Order Cancelled
+                </span>
+
+            </div>
+
+            {% endif %}
+
+        </div>
+
+        {% endfor %}
+
+
+    {% else %}
+
+        <!-- ============================= -->
+        <!-- EMPTY ORDERS -->
+        <!-- ============================= -->
+
+        <div class="empty-orders">
+
+            <div class="empty-orders-icon">
+                📦
+            </div>
+
+            <h2>
+                No Orders Yet
+            </h2>
+
+            <p>
+                You haven't placed any orders yet.
+                Start shopping and your orders will appear here.
+            </p>
+
+            <a
+                href="/products"
+                class="shop-btn"
+            >
+                🛍️ Start Shopping →
+            </a>
+
+        </div>
+
+    {% endif %}
+
+</section>
+
+
+<script>
+
+function confirmCancel() {
+
+    return confirm(
+        "⚠️ Are you sure you want to cancel this order?"
+    );
+
+}
+
+</script>
+
+{% endblock %}

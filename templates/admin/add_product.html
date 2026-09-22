@@ -1,0 +1,274 @@
+{% extends "base.html" %}
+
+{% block title %}
+Add Product | ShopAI
+{% endblock %}
+
+{% block content %}
+
+<section class="admin-add-product">
+
+    <!-- HEADER -->
+    <div class="admin-add-header">
+
+        <div>
+            <span class="admin-badge">
+                ➕ PRODUCT MANAGEMENT
+            </span>
+
+            <h1>Add New Product</h1>
+
+            <p>
+                Add a new product to your ShopAI catalog.
+            </p>
+        </div>
+
+        <a
+            href="{{ url_for('admin.products') }}"
+            class="back-products-btn"
+        >
+            ← Back to Products
+        </a>
+
+    </div>
+
+
+    <!-- FORM CARD -->
+    <div class="add-product-container">
+
+        <div class="add-product-card">
+
+            <div class="form-card-header">
+
+                <div class="form-header-icon">
+                    🛍️
+                </div>
+
+                <div>
+                    <h2>Product Information</h2>
+
+                    <p>
+                        Enter the details of the new product.
+                    </p>
+                </div>
+
+            </div>
+
+
+            <form
+                method="POST"
+                action="{{ url_for('admin.add_product') }}"
+            >
+
+                <!-- PRODUCT TITLE -->
+
+                <div class="admin-form-group">
+
+                    <label>
+                        Product Name
+                    </label>
+
+                    <input
+                        type="text"
+                        name="title"
+                        placeholder="Enter product name"
+                        required
+                    >
+
+                </div>
+
+
+                <!-- CATEGORY -->
+
+                <div class="admin-form-group">
+
+                    <label>
+                        Category
+                    </label>
+
+                    <input
+                        type="text"
+                        name="category"
+                        placeholder="Example: beauty, laptops, groceries"
+                        required
+                    >
+
+                </div>
+
+
+                <!-- PRICE + STOCK -->
+
+                <div class="admin-form-row">
+
+                    <div class="admin-form-group">
+
+                        <label>
+                            Price (USD)
+                        </label>
+
+                        <input
+                            type="number"
+                            name="price"
+                            placeholder="Enter price"
+                            min="0"
+                            step="0.01"
+                            required
+                        >
+
+                    </div>
+
+
+                    <div class="admin-form-group">
+
+                        <label>
+                            Stock Quantity
+                        </label>
+
+                        <input
+                            type="number"
+                            name="stock"
+                            placeholder="Enter stock"
+                            min="0"
+                            required
+                        >
+
+                    </div>
+
+                </div>
+
+
+                <!-- RATING -->
+
+                <div class="admin-form-group">
+
+                    <label>
+                        Rating
+                    </label>
+
+                    <input
+                        type="number"
+                        name="rating"
+                        placeholder="Example: 4.5"
+                        min="0"
+                        max="5"
+                        step="0.01"
+                        value="0"
+                        required
+                    >
+
+                    <small>
+                        Rating should be between 0 and 5.
+                    </small>
+
+                </div>
+
+
+                <!-- DESCRIPTION -->
+
+                <div class="admin-form-group">
+
+                    <label>
+                        Product Description
+                    </label>
+
+                    <textarea
+                        name="description"
+                        rows="6"
+                        placeholder="Enter product description"
+                        required
+                    ></textarea>
+
+                </div>
+
+
+                <!-- IMAGE URL -->
+
+                <div class="admin-form-group">
+
+                    <label>
+                        Product Image URL
+                    </label>
+
+                    <input
+                        type="url"
+                        name="image_url"
+                        placeholder="https://example.com/product-image.jpg"
+                    >
+
+                    <small>
+                        Enter a valid image URL.
+                    </small>
+
+                </div>
+
+
+                <!-- ACTIONS -->
+
+                <div class="admin-form-actions">
+
+                    <a
+                        href="{{ url_for('admin.products') }}"
+                        class="cancel-product-btn"
+                    >
+                        Cancel
+                    </a>
+
+                    <button
+                        type="submit"
+                        class="save-product-btn"
+                    >
+                        ✅ Add Product
+                    </button>
+
+                </div>
+
+            </form>
+
+        </div>
+
+
+        <!-- INFO CARD -->
+
+        <div class="add-product-info">
+
+            <div class="info-icon">
+                💡
+            </div>
+
+            <h3>Product Guidelines</h3>
+
+            <ul>
+
+                <li>
+                    Use a clear and descriptive product name.
+                </li>
+
+                <li>
+                    Select the correct product category.
+                </li>
+
+                <li>
+                    Enter the original product price in USD.
+                </li>
+
+                <li>
+                    Keep stock quantity accurate.
+                </li>
+
+                <li>
+                    Rating must be between 0 and 5.
+                </li>
+
+                <li>
+                    Use a valid product image URL.
+                </li>
+
+            </ul>
+
+        </div>
+
+    </div>
+
+</section>
+
+{% endblock %}

@@ -1,0 +1,186 @@
+{% extends "base.html" %}
+
+{% block title %}
+Order Success | ShopAI
+{% endblock %}
+
+{% block content %}
+
+<section class="order-success">
+
+    <div class="success-card">
+
+        <!-- Success Icon -->
+
+        <div class="success-icon">
+            ✓
+        </div>
+
+
+        <!-- Success Message -->
+
+        <h1>
+            Order Placed Successfully!
+        </h1>
+
+        <p class="success-message">
+            Thank you for shopping with ShopAI.
+            Your order has been confirmed successfully.
+        </p>
+
+
+        <!-- Order ID -->
+
+        <div class="order-id">
+
+            <span>Order ID</span>
+
+            <strong>
+                #{{ order_id }}
+            </strong>
+
+        </div>
+
+
+        <!-- Customer Details -->
+
+        <div class="success-details">
+
+            <div class="details-header">
+                <h2>📦 Delivery Details</h2>
+            </div>
+
+
+            <div class="detail-row">
+
+                <span>👤 Customer</span>
+
+                <strong>
+                    {{ full_name }}
+                </strong>
+
+            </div>
+
+
+            <div class="detail-row">
+
+                <span>📱 Mobile</span>
+
+                <strong>
+                    {{ phone }}
+                </strong>
+
+            </div>
+
+
+            <div class="detail-row">
+
+                <span>📧 Email</span>
+
+                <strong>
+                    {{ email }}
+                </strong>
+
+            </div>
+
+
+            <div class="detail-row">
+
+                <span>🏠 Address</span>
+
+                <strong>
+                    {{ address }}
+                </strong>
+
+            </div>
+
+
+            <div class="detail-row">
+
+                <span>🏙️ City</span>
+
+                <strong>
+                    {{ city }}
+                </strong>
+
+            </div>
+
+
+            <div class="detail-row">
+
+                <span>📍 State</span>
+
+                <strong>
+                    {{ state }}
+                </strong>
+
+            </div>
+
+
+            <div class="detail-row">
+
+                <span>📮 Pincode</span>
+
+                <strong>
+                    {{ pincode }}
+                </strong>
+
+            </div>
+
+        </div>
+
+
+        <!-- Payment & Total -->
+
+        <div class="order-summary-success">
+
+            <div class="success-summary-item">
+
+                <span>💳 Payment Method</span>
+
+                <strong>
+                    {{ payment_method }}
+                </strong>
+
+            </div>
+
+
+            <div class="success-summary-item total">
+
+                <span>💰 Order Total</span>
+
+                <strong>
+                    ₹{{ "{:,.0f}".format(total_amount|float * 84) }}
+                </strong>
+
+            </div>
+
+        </div>
+
+
+        <!-- Actions -->
+
+        <div class="success-actions">
+
+            <a
+                href="{{ url_for('cart.my_orders') }}"
+                class="view-orders-btn"
+            >
+                📦 View My Orders
+            </a>
+
+
+            <a
+                href="/products"
+                class="continue-btn"
+            >
+                🛍️ Continue Shopping
+            </a>
+
+        </div>
+
+    </div>
+
+</section>
+
+{% endblock %}

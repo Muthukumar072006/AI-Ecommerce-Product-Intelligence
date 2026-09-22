@@ -1,0 +1,8 @@
+Flask
+mysql-connector-python
+requests
+python-dotenv
+groq
+pandas
+numpy
+scikit-learn

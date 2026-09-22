@@ -1,0 +1,285 @@
+{% extends "base.html" %}
+
+{% block title %}Manage Orders | ShopAI{% endblock %}
+
+{% block content %}
+
+<section class="admin-orders-page">
+
+    <!-- HEADER -->
+    <div class="admin-orders-header">
+
+        <div>
+            <span class="admin-badge">📦 ORDER MANAGEMENT</span>
+
+            <h1>Manage Orders</h1>
+
+            <p>
+                View and monitor all customer orders from your ShopAI store.
+            </p>
+        </div>
+
+        <a
+            href="{{ url_for('admin.dashboard') }}"
+            class="back-admin-btn"
+        >
+            ← Dashboard
+        </a>
+
+    </div>
+
+
+    <!-- SUMMARY -->
+    <div class="admin-orders-summary">
+
+        <div class="orders-summary-card">
+
+            <div class="orders-summary-icon">
+                📦
+            </div>
+
+            <div>
+                <span>Total Orders</span>
+                <strong>{{ orders|length }}</strong>
+            </div>
+
+        </div>
+
+    </div>
+
+
+    <!-- ORDERS -->
+    {% if orders %}
+
+    <div class="admin-orders-container">
+
+        {% for order in orders %}
+
+        <div class="admin-order-card">
+
+            <!-- ORDER HEADER -->
+            <div class="admin-order-top">
+
+                <div>
+
+                    <span class="admin-order-label">
+                        ORDER #{{ order.order_id }}
+                    </span>
+
+                    <h2>
+                        {{ order.full_name }}
+                    </h2>
+
+                    <p>
+                        📅 {{ order.order_date }}
+                    </p>
+
+                </div>
+
+
+                <!-- ORDER STATUS -->
+                <div class="admin-order-status">
+
+    <form
+        method="POST"
+        action="{{ url_for(
+            'admin.update_order_status',
+            order_id=order.order_id
+        ) }}"
+    >
+
+        <select
+            name="order_status"
+            class="order-status-select"
+            onchange="this.form.submit()"
+        >
+
+            <option
+                value="Pending"
+                {% if order.order_status == "Pending" %}
+                    selected
+                {% endif %}
+            >
+                🟡 Pending
+            </option>
+
+            <option
+                value="Confirmed"
+                {% if order.order_status == "Confirmed" %}
+                    selected
+                {% endif %}
+            >
+                🟢 Confirmed
+            </option>
+
+            <option
+                value="Cancelled"
+                {% if order.order_status == "Cancelled" %}
+                    selected
+                {% endif %}
+            >
+                🔴 Cancelled
+            </option>
+
+        </select>
+
+    </form>
+
+</div>
+
+            </div>
+
+
+            <!-- CUSTOMER DETAILS -->
+            <div class="admin-order-details">
+
+                <div class="customer-info">
+
+                    <h3>Customer Details</h3>
+
+                    <p>
+                        <strong>📧 Email:</strong>
+                        {{ order.email }}
+                    </p>
+
+                    <p>
+                        <strong>📞 Phone:</strong>
+                        {{ order.phone }}
+                    </p>
+
+                    <p>
+                        <strong>📍 Address:</strong>
+                        {{ order.address }}
+                    </p>
+
+                    <p>
+                        <strong>🏙️ Location:</strong>
+                        {{ order.city }},
+                        {{ order.state }}
+                        - {{ order.pincode }}
+                    </p>
+
+                </div>
+
+
+                <!-- TOTAL -->
+                <div class="admin-order-total">
+
+                    <span>Total Amount</span>
+
+                    <strong>
+                        ₹{{ (order.total_amount|float * 84)|round|int }}
+                    </strong>
+
+                </div>
+
+            </div>
+
+
+            <!-- PRODUCTS -->
+            <div class="admin-order-products">
+
+                <h3>Products Ordered</h3>
+
+                {% if order["items"] %}
+
+                    {% for item in order["items"] %}
+
+                    <div class="admin-order-product">
+
+                        <!-- IMAGE -->
+                        <div class="admin-order-product-image">
+
+                            {% if item.image_url %}
+
+                                <img
+                                    src="{{ item.image_url }}"
+                                    alt="{{ item.title }}"
+                                >
+
+                            {% else %}
+
+                                <div class="no-order-image">
+                                    🛍️
+                                </div>
+
+                            {% endif %}
+
+                        </div>
+
+
+                        <!-- PRODUCT INFO -->
+                        <div class="admin-order-product-info">
+
+                            <h4>
+                                {{ item.title }}
+                            </h4>
+
+                            <p>
+                                Quantity:
+                                <strong>
+                                    {{ item.quantity }}
+                                </strong>
+                            </p>
+
+                        </div>
+
+
+                        <!-- PRODUCT PRICE -->
+                        <div class="admin-order-product-price">
+
+                            ₹{{ (item.price|float * 84)|round|int }}
+
+                        </div>
+
+                    </div>
+
+                    {% endfor %}
+
+                {% else %}
+
+                    <p class="no-order-items">
+                        No product information available.
+                    </p>
+
+                {% endif %}
+
+            </div>
+
+        </div>
+
+        {% endfor %}
+
+    </div>
+
+
+    {% else %}
+
+    <!-- EMPTY STATE -->
+
+    <div class="admin-orders-empty">
+
+        <div class="empty-orders-icon">
+            📦
+        </div>
+
+        <h2>No Orders Found</h2>
+
+        <p>
+            Customer orders will appear here once an order is placed.
+        </p>
+
+        <a
+            href="{{ url_for('admin.dashboard') }}"
+            class="back-admin-btn"
+        >
+            ← Back to Dashboard
+        </a>
+
+    </div>
+
+    {% endif %}
+
+</section>
+
+{% endblock %}

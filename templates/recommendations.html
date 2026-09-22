@@ -1,0 +1,166 @@
+{% extends "base.html" %}
+
+{% block title %}
+Recommendations | ShopAI
+{% endblock %}
+
+{% block content %}
+
+<section class="recommendations-page">
+
+    <!-- Header -->
+
+    <div class="recommendations-header">
+
+        <span class="ai-badge">
+            ✨ AI POWERED
+        </span>
+
+        <h1>
+            🤖 Recommended For You
+        </h1>
+
+        <p>
+            Personalized products selected based on your
+            shopping activity and interests.
+        </p>
+
+    </div>
+
+
+    {% if recommendations %}
+
+        <!-- Preference -->
+
+        <div class="recommendation-insight">
+
+            <div class="insight-icon">
+                🎯
+            </div>
+
+            <div class="insight-content">
+
+                <span>
+                    YOUR TOP INTEREST
+                </span>
+
+                <h3>
+                    {{ preferred_category }}
+                </h3>
+
+                <p>
+                    We found these products based on your
+                    recent shopping activity.
+                </p>
+
+            </div>
+
+        </div>
+
+
+        <!-- Recommendation Grid -->
+
+        <div class="recommendations-grid">
+
+            {% for product in recommendations %}
+
+            <div class="ai-product-card">
+
+                <!-- AI Tag -->
+
+                <div class="ai-product-tag">
+                    ⭐ AI Pick
+                </div>
+
+
+                <!-- Image -->
+
+                <div class="ai-product-image">
+
+                    <img
+                        src="{{ product.image_url }}"
+                        alt="{{ product.title }}"
+                    >
+
+                </div>
+
+
+                <!-- Product Info -->
+
+                <div class="ai-product-info">
+
+                    <span class="ai-category">
+                        {{ product.category }}
+                    </span>
+
+                    <h2>
+                        {{ product.title }}
+                    </h2>
+
+
+                    <div class="ai-rating">
+                        ⭐ {{ product.rating }}
+                        <span>Highly Rated</span>
+                    </div>
+
+
+                    <div class="ai-product-bottom">
+
+                        <div class="ai-price">
+                            ₹{{ (product.price|float * 84)|round|int }}
+                        </div>
+
+                        <a
+                            href="{{ url_for(
+                                'product_details',
+                                product_id=product.product_id
+                            ) }}"
+                            class="ai-view-btn"
+                        >
+                            View Product →
+                        </a>
+
+                    </div>
+
+                </div>
+
+            </div>
+
+            {% endfor %}
+
+        </div>
+
+    {% else %}
+
+        <!-- No Recommendations -->
+
+        <div class="no-recommendations">
+
+            <div class="no-ai-icon">
+                🤖
+            </div>
+
+            <h2>
+                We Need More Shopping Data
+            </h2>
+
+            <p>
+                Browse a few products to help our AI understand
+                your interests and generate personalized
+                recommendations.
+            </p>
+
+            <a
+                href="{{ url_for('products') }}"
+                class="start-shopping-btn"
+            >
+                Start Shopping →
+            </a>
+
+        </div>
+
+    {% endif %}
+
+</section>
+
+{% endblock %}

@@ -1,0 +1,339 @@
+{% extends "base.html" %}
+
+{% block title %}
+{{ product.title }} | ShopAI
+{% endblock %}
+
+{% block content %}
+
+<!-- ============================= -->
+<!-- PRODUCT DETAILS -->
+<!-- ============================= -->
+
+<div class="product-details">
+
+    <div class="details-image">
+        <img src="{{ product.image_url }}"
+             alt="{{ product.title }}">
+    </div>
+
+    <div class="details-info">
+
+        <span class="product-category">
+            {{ product.category }}
+        </span>
+
+        <h1>{{ product.title }}</h1>
+
+        <div class="details-rating">
+            ⭐ {{ product.rating }}
+        </div>
+
+        <h2 class="details-price">
+            ₹{{ (product.price|float * 84)|round|int }}
+        </h2>
+
+        <p class="details-stock">
+            📦 {{ product.stock }} available
+        </p>
+
+        <p class="details-description">
+            {{ product.description }}
+        </p>
+
+        <!-- Add To Cart -->
+
+        <form method="POST"
+              action="{{ url_for('cart.add_to_cart',
+                                 product_id=product.product_id) }}">
+
+            <button type="submit"
+                    class="cart-btn">
+
+                🛒 Add to Cart
+
+            </button>
+
+        </form>
+
+    </div>
+
+</div>
+
+
+<!-- ============================= -->
+<!-- WRITE A REVIEW -->
+<!-- ============================= -->
+
+<section class="review-section">
+
+    <div class="review-header">
+
+        <span class="review-badge">
+            CUSTOMER FEEDBACK
+        </span>
+
+        <h2>
+            ⭐ Share Your Experience
+        </h2>
+
+        <p>
+            Your feedback helps other shoppers
+            make better decisions.
+        </p>
+
+    </div>
+
+    {% if predicted_demand %}
+<div class="demand-prediction-card">
+    <div class="demand-icon">📈</div>
+
+    <div class="demand-info">
+        <h3>AI Demand Prediction</h3>
+
+        <p>
+            Expected Demand:
+            <strong>
+                {{ predicted_demand.predicted_demand }} units
+            </strong>
+        </p>
+
+        <small>
+            Prediction Date:
+            {{ predicted_demand.prediction_date }}
+        </small>
+    </div>
+</div>
+{% endif %}
+
+
+    {% if session.get("user_id") %}
+
+    <form method="POST"
+          action="{{ url_for('review.add_review',
+                             product_id=product.product_id) }}"
+          class="premium-review-form">
+
+
+        <!-- Rating -->
+
+        <div class="rating-area">
+
+            <label>
+                Your Rating
+            </label>
+
+            <div class="star-rating">
+
+                <input type="radio"
+                       id="star5"
+                       name="rating"
+                       value="5"
+                       required>
+
+                <label for="star5">
+                    ★
+                </label>
+
+
+                <input type="radio"
+                       id="star4"
+                       name="rating"
+                       value="4">
+
+                <label for="star4">
+                    ★
+                </label>
+
+
+                <input type="radio"
+                       id="star3"
+                       name="rating"
+                       value="3">
+
+                <label for="star3">
+                    ★
+                </label>
+
+
+                <input type="radio"
+                       id="star2"
+                       name="rating"
+                       value="2">
+
+                <label for="star2">
+                    ★
+                </label>
+
+
+                <input type="radio"
+                       id="star1"
+                       name="rating"
+                       value="1">
+
+                <label for="star1">
+                    ★
+                </label>
+
+            </div>
+
+            <span class="rating-hint">
+                Click a star to rate
+            </span>
+
+        </div>
+
+
+        <!-- Review Text -->
+
+        <div class="review-input-area">
+
+            <label for="review_text">
+                Write Your Review
+            </label>
+
+            <textarea
+                name="review_text"
+                id="review_text"
+                rows="6"
+                maxlength="500"
+                placeholder="Tell us what you liked or disliked about this product..."
+                required></textarea>
+
+            <div class="character-count">
+                Maximum 500 characters
+            </div>
+
+        </div>
+
+
+        <!-- Submit -->
+
+        <button type="submit"
+                class="premium-review-btn">
+
+            <span>
+                Submit Review
+            </span>
+
+            <span>
+                →
+            </span>
+
+        </button>
+
+    </form>
+
+
+    {% else %}
+
+    <!-- Login Required -->
+
+    <div class="login-review-box">
+
+        <div class="login-review-icon">
+            🔐
+        </div>
+
+        <h3>
+            Login to Share Your Experience
+        </h3>
+
+        <p>
+            Sign in to rate this product
+            and write a review.
+        </p>
+
+        <a href="{{ url_for('auth.login') }}">
+            Login & Review →
+        </a>
+
+    </div>
+
+    {% endif %}
+
+</section>
+
+
+<!-- ============================= -->
+<!-- CUSTOMER REVIEWS -->
+<!-- ============================= -->
+
+<section class="customer-reviews">
+
+    <div class="review-header">
+
+        <h2>
+            ⭐ Customer Reviews
+        </h2>
+
+        <p>
+            See what other customers think
+            about this product.
+        </p>
+
+    </div>
+
+
+    {% if reviews %}
+
+    <div class="reviews-list">
+
+        {% for review in reviews %}
+
+        <div class="review-card">
+
+            <div class="review-top">
+
+                <div class="review-user">
+                    👤 {{ review.name }}
+                </div>
+
+                <div class="review-date">
+                    {{ review.review_date }}
+                </div>
+
+            </div>
+
+
+            <div class="review-rating">
+
+                {% for i in range(review.rating) %}
+                    ⭐
+                {% endfor %}
+
+            </div>
+
+
+            <p class="review-text">
+                {{ review.review_text }}
+            </p>
+
+        </div>
+
+        {% endfor %}
+
+    </div>
+
+
+    {% else %}
+
+    <div class="no-reviews">
+
+        <h3>
+            ⭐ No reviews yet
+        </h3>
+
+        <p>
+            Be the first customer to review
+            this product!
+        </p>
+
+    </div>
+
+    {% endif %}
+
+</section>
+
+
+{% endblock %}

@@ -1,0 +1,211 @@
+{% extends "base.html" %}
+
+{% block title %}
+Cart | ShopAI
+{% endblock %}
+
+{% block content %}
+
+<section class="cart-section">
+
+    <div class="cart-header">
+        <h1>🛒 Your Cart</h1>
+        <p>Products you've added to your shopping cart.</p>
+    </div>
+
+
+    {% if cart_items %}
+
+        <div class="cart-container">
+
+            {% for item in cart_items %}
+
+            <div class="cart-item">
+
+                <!-- Product Image -->
+                <div class="cart-image">
+
+                    <img
+                        src="{{ item.image_url }}"
+                        alt="{{ item.title }}"
+                    >
+
+                </div>
+
+
+                <!-- Product Information -->
+                <div class="cart-info">
+
+                    <h2>
+                        {{ item.title }}
+                    </h2>
+
+
+                    <!-- Price -->
+                    <p>
+                        Price:
+
+                        <strong>
+                            ₹{{ (item.price|float * 84)|round|int }}
+                        </strong>
+
+                    </p>
+
+
+                    <!-- Quantity Control -->
+
+                    <div class="quantity-control">
+
+                        <!-- Decrease -->
+
+                        <form
+                            method="POST"
+                            action="{{ url_for(
+                                'cart.update_cart',
+                                cart_item_id=item.cart_item_id,
+                                action='decrease'
+                            ) }}"
+                        >
+
+                            <button type="submit">
+                                −
+                            </button>
+
+                        </form>
+
+
+                        <!-- Quantity -->
+
+                        <span>
+                            {{ item.quantity }}
+                        </span>
+
+
+                        <!-- Increase -->
+
+                        <form
+                            method="POST"
+                            action="{{ url_for(
+                                'cart.update_cart',
+                                cart_item_id=item.cart_item_id,
+                                action='increase'
+                            ) }}"
+                        >
+
+                            <button type="submit">
+                                +
+                            </button>
+
+                        </form>
+
+                    </div>
+
+
+                    <!-- Subtotal -->
+
+                    <p>
+
+                        Subtotal:
+
+                        <strong>
+                            ₹{{ (item.subtotal|float * 84)|round|int }}
+                        </strong>
+
+                    </p>
+
+
+                    <!-- Remove Button -->
+
+                    <form
+                        method="POST"
+                        action="{{ url_for(
+                            'cart.remove_from_cart',
+                            cart_item_id=item.cart_item_id
+                        ) }}"
+                    >
+
+                        <button
+                            type="submit"
+                            class="remove-btn"
+                        >
+
+                            🗑️ Remove
+
+                        </button>
+
+                    </form>
+
+                </div>
+
+            </div>
+
+            {% endfor %}
+
+
+            <!-- Grand Total -->
+
+            <div class="cart-total">
+
+                <h2>
+
+                    Grand Total:
+
+                    ₹{{ (total_amount|float * 84)|round|int }}
+
+                </h2>
+
+
+                <!-- Proceed to Checkout -->
+
+                <form
+                    method="GET"
+                    action="{{ url_for('cart.checkout') }}"
+                >
+
+                    <button
+                        type="submit"
+                        class="checkout-btn"
+                    >
+
+                        Proceed to Checkout →
+
+                    </button>
+
+                </form>
+
+            </div>
+
+        </div>
+
+
+    {% else %}
+
+
+        <!-- Empty Cart -->
+
+        <div class="empty-cart">
+
+            <h2>
+                🛒 Your cart is empty
+            </h2>
+
+            <p>
+                Explore our products and add something to your cart.
+            </p>
+
+            <a
+                href="/products"
+                class="shop-btn"
+            >
+
+                Explore Products →
+
+            </a>
+
+        </div>
+
+    {% endif %}
+
+</section>
+
+{% endblock %}

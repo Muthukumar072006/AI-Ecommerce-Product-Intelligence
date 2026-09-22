@@ -1,0 +1,175 @@
+{% extends "base.html" %}
+
+{% block title %}Manage Users | ShopAI{% endblock %}
+
+{% block content %}
+
+<section class="admin-users-page">
+
+    <!-- HEADER -->
+    <div class="admin-users-header">
+
+        <div>
+            <span class="admin-badge">👥 USER MANAGEMENT</span>
+
+            <h1>Manage Users</h1>
+
+            <p>
+                View all registered users and their account roles.
+            </p>
+        </div>
+
+        <a
+            href="{{ url_for('admin.dashboard') }}"
+            class="back-admin-btn"
+        >
+            ← Dashboard
+        </a>
+
+    </div>
+
+
+    <!-- SUMMARY -->
+    <div class="admin-users-summary">
+
+        <div class="users-summary-card">
+
+            <div class="users-summary-icon">
+                👥
+            </div>
+
+            <div>
+                <span>Total Accounts</span>
+                <strong>{{ users|length }}</strong>
+            </div>
+
+        </div>
+
+    </div>
+
+
+    <!-- USERS TABLE -->
+    {% if users %}
+
+    <div class="admin-users-container">
+
+        <div class="admin-users-table-wrapper">
+
+            <table class="admin-users-table">
+
+                <thead>
+                    <tr>
+                        <th>ID</th>
+                        <th>User</th>
+                        <th>Email</th>
+                        <th>Role</th>
+                    </tr>
+                </thead>
+
+                <tbody>
+
+                    {% for user in users %}
+
+                    <tr>
+
+                        <!-- USER ID -->
+                        <td>
+                            <span class="user-id">
+                                #{{ user.user_id }}
+                            </span>
+                        </td>
+
+
+                        <!-- USER -->
+                        <td>
+
+                            <div class="admin-user-info">
+
+                                <div class="admin-user-avatar">
+                                    {{ user.name[:1]|upper }}
+                                </div>
+
+                                <div>
+                                    <strong>
+                                        {{ user.name }}
+                                    </strong>
+
+                                    <small>
+                                        Customer Account
+                                    </small>
+                                </div>
+
+                            </div>
+
+                        </td>
+
+
+                        <!-- EMAIL -->
+                        <td>
+                            <span class="admin-user-email">
+                                {{ user.email }}
+                            </span>
+                        </td>
+
+
+                        <!-- ROLE -->
+                        <td>
+
+                            {% if user.role == "admin" %}
+
+                                <span class="user-role admin-role">
+                                    🛡️ Admin
+                                </span>
+
+                            {% else %}
+
+                                <span class="user-role customer-role">
+                                    👤 User
+                                </span>
+
+                            {% endif %}
+
+                        </td>
+
+                    </tr>
+
+                    {% endfor %}
+
+                </tbody>
+
+            </table>
+
+        </div>
+
+    </div>
+
+    {% else %}
+
+    <!-- EMPTY STATE -->
+
+    <div class="admin-users-empty">
+
+        <div class="empty-users-icon">
+            👥
+        </div>
+
+        <h2>No Users Found</h2>
+
+        <p>
+            Registered users will appear here.
+        </p>
+
+        <a
+            href="{{ url_for('admin.dashboard') }}"
+            class="back-admin-btn"
+        >
+            ← Back to Dashboard
+        </a>
+
+    </div>
+
+    {% endif %}
+
+</section>
+
+{% endblock %}

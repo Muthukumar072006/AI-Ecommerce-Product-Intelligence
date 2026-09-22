@@ -1,0 +1,291 @@
+{% extends "base.html" %}
+
+{% block title %}
+Edit Product | ShopAI
+{% endblock %}
+
+{% block content %}
+
+<section class="admin-add-product">
+
+    <!-- HEADER -->
+    <div class="admin-add-header">
+
+        <div>
+
+            <span class="admin-badge">
+                ✏️ PRODUCT MANAGEMENT
+            </span>
+
+            <h1>Edit Product</h1>
+
+            <p>
+                Update the details of your ShopAI product.
+            </p>
+
+        </div>
+
+        <a
+            href="{{ url_for('admin.products') }}"
+            class="back-products-btn"
+        >
+            ← Back to Products
+        </a>
+
+    </div>
+
+
+    <!-- FORM CONTAINER -->
+    <div class="add-product-container">
+
+        <!-- FORM CARD -->
+        <div class="add-product-card">
+
+            <div class="form-card-header">
+
+                <div class="form-header-icon">
+                    ✏️
+                </div>
+
+                <div>
+
+                    <h2>
+                        Product Information
+                    </h2>
+
+                    <p>
+                        Update the product information below.
+                    </p>
+
+                </div>
+
+            </div>
+
+
+            <form
+                method="POST"
+                action="{{ url_for(
+                    'admin.edit_product',
+                    product_id=product.product_id
+                ) }}"
+            >
+
+                <!-- PRODUCT TITLE -->
+
+                <div class="admin-form-group">
+
+                    <label>
+                        Product Name
+                    </label>
+
+                    <input
+                        type="text"
+                        name="title"
+                        value="{{ product.title }}"
+                        placeholder="Enter product name"
+                        required
+                    >
+
+                </div>
+
+
+                <!-- CATEGORY -->
+
+                <div class="admin-form-group">
+
+                    <label>
+                        Category
+                    </label>
+
+                    <input
+                        type="text"
+                        name="category"
+                        value="{{ product.category }}"
+                        placeholder="Example: beauty, laptops, groceries"
+                        required
+                    >
+
+                </div>
+
+
+                <!-- PRICE + STOCK -->
+
+                <div class="admin-form-row">
+
+                    <div class="admin-form-group">
+
+                        <label>
+                            Price (USD)
+                        </label>
+
+                        <input
+                            type="number"
+                            name="price"
+                            value="{{ product.price }}"
+                            min="0"
+                            step="0.01"
+                            required
+                        >
+
+                    </div>
+
+
+                    <div class="admin-form-group">
+
+                        <label>
+                            Stock Quantity
+                        </label>
+
+                        <input
+                            type="number"
+                            name="stock"
+                            value="{{ product.stock }}"
+                            min="0"
+                            required
+                        >
+
+                    </div>
+
+                </div>
+
+
+                <!-- RATING -->
+
+                <div class="admin-form-group">
+
+                    <label>
+                        Rating
+                    </label>
+
+                    <input
+                        type="number"
+                        name="rating"
+                        value="{{ product.rating }}"
+                        min="0"
+                        max="5"
+                        step="0.01"
+                        required
+                    >
+
+                    <small>
+                        Rating should be between 0 and 5.
+                    </small>
+
+                </div>
+
+
+                <!-- DESCRIPTION -->
+
+                <div class="admin-form-group">
+
+                    <label>
+                        Product Description
+                    </label>
+
+                    <textarea
+                        name="description"
+                        rows="6"
+                        placeholder="Enter product description"
+                        required
+                    >{{ product.description }}</textarea>
+
+                </div>
+
+
+                <!-- IMAGE URL -->
+
+                <div class="admin-form-group">
+
+                    <label>
+                        Product Image URL
+                    </label>
+
+                    <input
+                        type="url"
+                        name="image_url"
+                        value="{{ product.image_url or '' }}"
+                        placeholder="https://example.com/product-image.jpg"
+                    >
+
+                    <small>
+                        Enter a valid image URL.
+                    </small>
+
+                </div>
+
+
+                <!-- ACTIONS -->
+
+                <div class="admin-form-actions">
+
+                    <a
+                        href="{{ url_for('admin.products') }}"
+                        class="cancel-product-btn"
+                    >
+                        Cancel
+                    </a>
+
+                    <button
+                        type="submit"
+                        class="save-product-btn"
+                    >
+                        💾 Update Product
+                    </button>
+
+                </div>
+
+            </form>
+
+        </div>
+
+
+        <!-- INFO CARD -->
+
+        <div class="add-product-info">
+
+            <div class="info-icon">
+                💡
+            </div>
+
+            <h3>
+                Editing Product
+            </h3>
+
+            <ul>
+
+                <li>
+                    Product ID:
+                    <strong>
+                        #{{ product.product_id }}
+                    </strong>
+                </li>
+
+                <li>
+                    Update the product name if required.
+                </li>
+
+                <li>
+                    Keep the category accurate.
+                </li>
+
+                <li>
+                    Update price and stock carefully.
+                </li>
+
+                <li>
+                    Rating must remain between 0 and 5.
+                </li>
+
+                <li>
+                    Make sure the image URL is valid.
+                </li>
+
+            </ul>
+
+        </div>
+
+    </div>
+
+</section>
+
+{% endblock %}
