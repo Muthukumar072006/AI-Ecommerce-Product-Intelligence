@@ -6,4 +6,5 @@ groq
 pandas
 numpy
 scikit-learn
-
+gunicorn
+textblob
